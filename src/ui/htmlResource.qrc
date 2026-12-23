@@ -1,0 +1,18 @@
+<RCC>
+    <qresource prefix="/html">
+        <file>index.html</file>
+        <file>app.js</file>
+        <file>qwebchannel.js</file>
+        <file>mainShow.qml</file>
+    </qresource>
+    <qresource prefix="/qml/components">
+        <file>TitleBar.qml</file>
+        <file>Panel.qml</file>
+        <file>StatCard.qml</file>
+        <file>MetricCard.qml</file>
+        <file>TaskBar.qml</file>
+        <file>AlarmPieChart.qml</file>
+        <file>AlarmTable.qml</file>
+        <file>MonthBarChart.qml</file>
+    </qresource>
+</RCC>

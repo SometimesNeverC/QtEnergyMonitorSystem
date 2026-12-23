@@ -1,0 +1,621 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no" />
+    <link rel="icon" href="data:,">
+    <title>无人机“AI”智能巡检平台</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        color: #d9f5ff;
+      }
+
+      /* ============ 地图底板 ============ */
+      #container {
+        position: absolute;
+        left: 0;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        background: #0b2435;
+      }
+
+      /* ============ 顶部标题栏 ============ */
+      .top-bar {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        width: min(680px, 56vw);
+        height: 70px;
+        transform: translateX(-50%);
+        z-index: 15;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 10px;
+        background:
+          radial-gradient(ellipse at 50% -30%, rgba(74, 205, 236, .42) 0%, rgba(20, 105, 145, .55) 48%, rgba(13, 70, 105, .12) 76%, transparent 100%);
+        clip-path: polygon(0 0, 100% 0, 92% 78%, 72% 100%, 28% 100%, 8% 78%);
+        pointer-events: none;
+      }
+
+      .top-bar::after {
+        content: "";
+        position: absolute;
+        left: 9%;
+        right: 9%;
+        bottom: 7px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(126, 224, 255, .8), transparent);
+      }
+
+      .top-bar .title {
+        position: relative;
+        z-index: 1;
+        color: #eefcff;
+        font-size: clamp(20px, 2vw, 30px);
+        font-weight: 800;
+        letter-spacing: 3px;
+        text-shadow: 0 0 12px rgba(91, 213, 255, .75);
+        white-space: nowrap;
+      }
+
+      /* ============ 左侧整体容器：时间信息与数据面板纵向排列 ============ */
+      .left-box {
+        position: absolute;
+        left: 10px;
+        top: 50px;
+        bottom: 92px;
+        width: min(500px, 20vw);
+        min-width: 330px;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+      }
+
+      .top-info {
+        position: relative;
+        left: auto;
+        top: auto;
+        flex: 0 0 auto;
+        z-index: 16;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 4px;
+        color: #b9e8f7;
+        font-size: 13px;
+        white-space: nowrap;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, .8);
+        pointer-events: auto;
+      }
+
+      .top-info .back {
+        cursor: pointer;
+        pointer-events: auto;
+        color: #9cdcfe;
+      }
+
+      /* ============ 左侧数据管理面板 ============ */
+      .left-panel {
+        position: relative;
+        left: auto;
+        top: auto;
+        bottom: auto;
+        flex: 1 1 auto;
+        width: 100%;
+        min-height: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid rgba(80, 196, 235, .42);
+        background:
+          linear-gradient(180deg, rgba(8, 49, 73, .88), rgba(7, 38, 60, .82));
+        box-shadow: inset 0 0 28px rgba(28, 146, 190, .08), 0 8px 24px rgba(0, 0, 0, .25);
+        pointer-events: auto;
+      }
+
+      .panel-head {
+        position: relative;
+        height: 38px;
+        flex: 0 0 38px;
+        display: flex;
+        align-items: center;
+        padding-left: 12px;
+        color: #dff8ff;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        background: linear-gradient(90deg, rgba(38, 144, 185, .35), rgba(38, 144, 185, .08) 65%, transparent);
+        border-bottom: 1px solid rgba(88, 202, 239, .25);
+      }
+
+      .panel-head::before {
+        content: "";
+        width: 3px;
+        height: 16px;
+        margin-right: 8px;
+        background: #47d5ff;
+        box-shadow: 0 0 8px #47d5ff;
+      }
+
+      .filter-area {
+        flex: 0 0 auto;
+        padding: 12px;
+        border-bottom: 1px solid rgba(88, 202, 239, .18);
+      }
+
+      .filter-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.28fr) 72px;
+        grid-template-rows: 34px 34px;
+        gap: 10px;
+      }
+
+      .filter-item {
+        position: relative;
+        min-width: 0;
+      }
+
+      .filter-item.target-select {
+        grid-column: 1 / 2;
+        grid-row: 1 / 2;
+      }
+
+      .filter-item.date-range {
+        grid-column: 2 / 4;
+        grid-row: 1 / 2;
+      }
+
+      .filter-item.drone-select {
+        grid-column: 1 / 2;
+        grid-row: 2 / 3;
+      }
+
+      .filter-item.task-input {
+        grid-column: 2 / 3;
+        grid-row: 2 / 3;
+      }
+
+      /* 开始日期和结束日期合并为一个控件 */
+      .date-range {
+        display: flex;
+        align-items: center;
+        height: 34px;
+        padding: 0 8px;
+        background: rgba(13, 61, 88, .72);
+        border: 1px solid rgba(91, 203, 239, .45);
+        border-radius: 2px;
+      }
+
+      .date-range:focus-within {
+        border-color: #55d8ff;
+        box-shadow: 0 0 0 1px rgba(85, 216, 255, .2);
+      }
+
+      .date-range input {
+        flex: 1 1 0;
+        width: 0;
+        min-width: 0;
+        height: 30px;
+        padding: 0 2px;
+        color: #dff7ff;
+        background: transparent;
+        border: none;
+        outline: none;
+        font-size: 11px;
+      }
+
+      .date-range .date-separator {
+        flex: 0 0 auto;
+        padding: 0 5px;
+        color: rgba(190, 232, 247, .72);
+        font-size: 12px;
+      }
+
+      .date-range input::-webkit-calendar-picker-indicator {
+        filter: invert(75%) sepia(35%) saturate(600%) hue-rotate(160deg);
+        cursor: pointer;
+      }
+
+      .filter-item select,
+      .filter-item input {
+        width: 100%;
+        height: 34px;
+        padding: 0 9px;
+        color: #dff7ff;
+        background: rgba(13, 61, 88, .72);
+        border: 1px solid rgba(91, 203, 239, .45);
+        outline: none;
+        font-size: 12px;
+        border-radius: 2px;
+      }
+
+      .filter-item input[type="date"] {
+        padding-left: 2px;
+      }
+
+      .filter-item input::placeholder {
+        color: rgba(205, 239, 250, .55);
+      }
+
+      .filter-item select:focus,
+      .filter-item input:focus {
+        border-color: #55d8ff;
+        box-shadow: 0 0 0 1px rgba(85, 216, 255, .2);
+      }
+
+      .filter-item select option {
+        color: #dff7ff;
+        background: #0b3550;
+      }
+
+      .filter-actions {
+        grid-column: 3 / 4;
+        grid-row: 2 / 3;
+        min-width: 72px;
+        display: flex;
+        align-items: stretch;
+      }
+
+      .btn-search {
+        width: 72px;
+        height: 34px;
+        color: #063247;
+        background: linear-gradient(180deg, #91e8ff, #54c8ec);
+        border: 1px solid #9beeff;
+        border-radius: 2px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn-search:hover {
+        filter: brightness(1.08);
+      }
+
+      .task-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0 10px 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(83, 190, 226, .55) transparent;
+      }
+
+      .task-scroll::-webkit-scrollbar {
+        width: 5px;
+      }
+
+      .task-scroll::-webkit-scrollbar-thumb {
+        background: rgba(83, 190, 226, .45);
+        border-radius: 4px;
+      }
+
+      .task-list {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .task-item {
+        position: relative;
+        min-height: 84px;
+        padding: 10px 8px 10px 12px;
+        border-bottom: 1px solid rgba(91, 198, 235, .24);
+        cursor: pointer;
+      }
+
+      .task-item:hover {
+        background: rgba(58, 167, 205, .09);
+      }
+
+      .task-item .task-title {
+        padding-right: 70px;
+        color: #d9f3fc;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.5;
+      }
+
+      .task-item .task-status {
+        position: absolute;
+        right: 8px;
+        top: 10px;
+        color: #f5c65b;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .task-item .task-status.done {
+        color: #65e6a2;
+      }
+
+      .task-item .task-status.doing {
+        color: #55d8ff;
+      }
+
+      .task-item .task-meta {
+        margin-top: 7px;
+        color: rgba(185, 226, 240, .8);
+        font-size: 12px;
+        line-height: 1.75;
+      }
+
+      .task-item .task-meta strong {
+        color: #d8f3fc;
+        font-weight: 500;
+      }
+
+      /* 保留无人机数据与筛选联动，但不显示在主界面 */
+      .hidden-data {
+        display: none !important;
+      }
+
+      /* ============ 底部导航栏 ============ */
+      .bottom-bar {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: min(760px, 72vw);
+        height: 92px;
+        transform: translateX(-50%);
+        z-index: 12;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-around;
+        padding: 0 28px 10px;
+        background: linear-gradient(0deg, rgba(8, 42, 67, .94), rgba(8, 42, 67, .58) 58%, transparent);
+        clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+        pointer-events: auto;
+      }
+
+      .nav-item {
+        position: relative;
+        width: 86px;
+        height: 76px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 3px;
+        color: #91c9dd;
+        font-size: 14px;
+        cursor: pointer;
+        user-select: none;
+        transition: color .2s, transform .2s;
+      }
+
+      .nav-item:hover {
+        color: #c8f3ff;
+        transform: translateY(-2px);
+      }
+
+      .nav-item.active {
+        color: #62ddff;
+      }
+
+      .nav-item.active::before {
+        content: "";
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        top: 20px;
+        height: 56px;
+        border: 1px solid rgba(91, 216, 255, .55);
+        border-radius: 4px 4px 0 0;
+        background: linear-gradient(180deg, rgba(64, 194, 238, .2), rgba(64, 194, 238, .04));
+        box-shadow: 0 -4px 18px rgba(61, 200, 245, .18);
+      }
+
+      .nav-item.active::after {
+        content: "";
+        position: absolute;
+        background: #58d9ff;
+        box-shadow: 0 0 8px #58d9ff;
+      }
+
+      .nav-icon {
+        position: relative;
+        z-index: 1;
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: currentColor;
+      }
+
+      .nav-icon svg {
+        width: 31px;
+        height: 31px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        filter: drop-shadow(0 0 4px rgba(70, 210, 255, .35));
+      }
+
+      .nav-text {
+        position: relative;
+        z-index: 1;
+        line-height: 18px;
+        white-space: nowrap;
+      }
+
+      /* ============ 地图加载失败提示 ============ */
+      .map-fallback {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        padding: 20px 28px;
+        color: #ffc4bd;
+        background: rgba(40, 10, 10, .85);
+        border: 1px solid #c00;
+        border-radius: 6px;
+        font-size: 14px;
+        z-index: 30;
+      }
+
+      @media (max-width: 900px) {
+        .top-bar { width: 70vw; }
+        .left-box { width: 320px; }
+        .bottom-bar { width: 96vw; padding: 0 8px 8px; }
+        .nav-item { width: 72px; font-size: 13px; }
+      }
+    </style>
+
+    <!-- 百度地图 WebGL 脚本 -->
+    <script type="text/javascript"
+            src="https://api.map.baidu.com/api?v=3.0&type=webgl&ak=ermndtUETCVpeJ8vBHGRkvtmZSceV8bp"></script>
+    <script type="text/javascript" src="qwebchannel.js"></script>
+  </head>
+
+  <body>
+    <!-- 地图底板 -->
+    <div id="container"></div>
+
+    <!-- 顶部标题栏 -->
+    <header class="top-bar">
+      <h1 class="title">无人机“AI”智能巡检平台</h1>
+    </header>
+
+    <!-- 左侧整体区域：顶部信息和数据管理面板使用同一纵向容器 -->
+    <div class="left-box">
+      <!-- 顶部信息 -->
+      <aside class="top-info">
+        <span class="back">&lt;&lt; 返回</span>
+        <span id="currentTime">2025-10-10 09:18:40</span>
+      </aside>
+
+      <!-- 左侧数据管理面板 -->
+      <aside class="left-panel">
+      <div class="panel-head">数据管理</div>
+
+      <div class="filter-area">
+        <div class="filter-grid">
+          <div class="filter-item target-select">
+            <select id="filterTarget">
+              <option value="">请选择巡检对象</option>
+              <option>变电站</option>
+              <option>输电线路</option>
+              <option>油气管道</option>
+              <option>园区厂房</option>
+            </select>
+          </div>
+
+          <div class="filter-item date-range">
+            <input type="date" id="filterStart" aria-label="开始日期" />
+            <span class="date-separator">至</span>
+            <input type="date" id="filterEnd" aria-label="结束日期" />
+          </div>
+
+          <div class="filter-item drone-select">
+            <select id="filterDrone">
+              <option value="">请选择无人机</option>
+            </select>
+          </div>
+
+          <div class="filter-item task-input">
+            <input type="text" id="filterTaskName" placeholder="请输入任务名称" />
+          </div>
+
+          <div class="filter-actions">
+            <button class="btn-search" id="btnSearch">搜索</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="task-scroll">
+        <div class="task-list" id="taskList"></div>
+      </div>
+      </aside>
+    </div>
+
+    <!-- 保留原无人机列表节点，供数据初始化和筛选使用 -->
+    <section class="hidden-data" aria-hidden="true">
+      <div id="droneCount"></div>
+      <div id="droneList"></div>
+    </section>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-bar">
+      <div class="nav-item" data-page="screen">
+        <div class="nav-icon">
+          <svg viewBox="0 0 32 32">
+            <rect x="4" y="6" width="24" height="17" rx="1"></rect>
+            <path d="M12 27h8M16 23v4"></path>
+          </svg>
+        </div>
+        <span class="nav-text">大屏展示</span>
+      </div>
+
+      <div class="nav-item" data-page="flight">
+        <div class="nav-icon">
+          <svg viewBox="0 0 32 32">
+            <path d="M4 18 28 5 19 28l-4-10-11 0Z"></path>
+          </svg>
+        </div>
+        <span class="nav-text">飞行管理</span>
+      </div>
+
+      <div class="nav-item" data-page="route">
+        <div class="nav-icon">
+          <svg viewBox="0 0 32 32">
+            <path d="M16 28s8-7.3 8-14a8 8 0 1 0-16 0c0 6.7 8 14 8 14Z"></path>
+            <circle cx="16" cy="14" r="3"></circle>
+          </svg>
+        </div>
+        <span class="nav-text">航线管理</span>
+      </div>
+
+      <div class="nav-item" data-page="task">
+        <div class="nav-icon">
+          <svg viewBox="0 0 32 32">
+            <rect x="7" y="5" width="18" height="23" rx="2"></rect>
+            <path d="M11 11h10M11 16h10M11 21h7"></path>
+            <path d="M12 5V3h8v2"></path>
+          </svg>
+        </div>
+        <span class="nav-text">任务管理</span>
+      </div>
+
+      <div class="nav-item active" data-page="data">
+        <div class="nav-icon">
+          <svg viewBox="0 0 32 32">
+            <rect x="5" y="6" width="22" height="17" rx="1"></rect>
+            <path d="M10 12h3M10 16h3M10 20h3"></path>
+            <path d="M16 12h7M16 16h7M16 20h7"></path>
+            <path d="M12 27h8M16 23v4"></path>
+          </svg>
+        </div>
+        <span class="nav-text">数据管理</span>
+      </div>
+
+      <div class="nav-item" data-page="device">
+        <div class="nav-icon">
+          <svg viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="4"></circle>
+            <path d="M16 12V7M16 21v4M12 16H7M25 16h-5"></path>
+            <circle cx="16" cy="6" r="2"></circle>
+            <circle cx="16" cy="26" r="2"></circle>
+            <circle cx="6" cy="16" r="2"></circle>
+            <circle cx="26" cy="16" r="2"></circle>
+          </svg>
+        </div>
+        <span class="nav-text">设备管理</span>
+      </div>
+    </nav>
+
+    <script type="text/javascript" src="app.js"></script>
+  </body>
+</html>

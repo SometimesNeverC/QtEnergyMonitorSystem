@@ -1,19 +1,8 @@
-﻿#include "mapwidget.h"
-#include "ui_mapwidget.h"
-#include <QDir>
-#include <QUrl>
-#include <QResource>
-#include <QWebEnginePage>
+﻿#include "mainqmlwidget.h"
 
-MapWidget::MapWidget(QWidget *parent,
-                     HttpServer *httpser,
-                     MapApi *map,
-                     GeofenceModule *geo)
+
+MainQmlWidget::MainQmlWidget(QWidget *parent)
     : QWidget(parent)
-    , ui(new Ui::MapWidget),
-    m_httpServer(httpser),
-    m_mapProxy(map),
-    m_geoService(geo)
 {
     // 显式初始化名为 htmlResource 的 Qt 资源库（对应 htmlResource.qrc）。
     // AUTORCC 已自动把 qrc 编进 ui_lib 静态库，这里保留 Q_INIT_RESOURCE 是为了
@@ -36,16 +25,21 @@ MapWidget::MapWidget(QWidget *parent,
 }
 
 
-MapWidget::~MapWidget()
+MainQmlWidget::~MainQmlWidget()
 {
-    delete ui;
+    // delete ui;
 }
 
-void MapWidget::setUpQmlUi()
+void MainQmlWidget::setUpQmlUi()
 {
 
     m_quickWidget = new QQuickWidget(this);
     m_quickWidget->setResizeMode(QQuickWidget::SizeRootObjectToView);
+    m_quickWidget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+
+    // QQuickWidget 默认背景是浅色/透明，大屏界面在窗口缩放的一瞬间会闪白，
+    // 这里直接把清屏色设成 QML 底色的深蓝。
+    m_quickWidget->setClearColor(QColor(0x02091A));
 
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0,0,0,0);
@@ -62,7 +56,7 @@ void MapWidget::setUpQmlUi()
         }
     });
 
-    m_quickWidget->setSource(QUrl("qrc:/html/mainShow.qml"));
+    m_quickWidget->setSource(QUrl("qrc:/qml/ui.qml"));
 
     // 检查 QML 加载错误
     if (m_quickWidget->status() == QQuickWidget::Error) {
@@ -73,7 +67,7 @@ void MapWidget::setUpQmlUi()
     setWebCannel();
 }
 
-void MapWidget::setWebCannel()
+void MainQmlWidget::setWebCannel()
 {
     // ---- Qt <-> 网页 JavaScript 双向通信通道 ----
     // 给当前页面设置 WebChannel，并向网页注册名为 JSInterface 的对象。

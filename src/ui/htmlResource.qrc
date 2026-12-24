@@ -1,18 +1,20 @@
 <RCC>
-    <qresource prefix="/html">
-        <file>index.html</file>
-        <file>app.js</file>
-        <file>qwebchannel.js</file>
-        <file>mainShow.qml</file>
-    </qresource>
-    <qresource prefix="/qml/components">
-        <file>TitleBar.qml</file>
-        <file>Panel.qml</file>
-        <file>StatCard.qml</file>
-        <file>MetricCard.qml</file>
-        <file>TaskBar.qml</file>
-        <file>AlarmPieChart.qml</file>
+    <qresource prefix="/qml">
+        <file>qmldir</file>
+        <file>Theme.qml</file>
+        <file>TechBackground.qml</file>
+        <file>GlyphIcon.qml</file>
+        <file>HexIcon.qml</file>
+        <file>PanelCard.qml</file>
+        <file>StatTile.qml</file>
+        <file>Dropdown.qml</file>
+        <file>SegTabs.qml</file>
+        <file>FilterBar.qml</file>
+        <file>TrendChart.qml</file>
+        <file>DonutChart.qml</file>
+        <file>BarList.qml</file>
         <file>AlarmTable.qml</file>
-        <file>MonthBarChart.qml</file>
+        <file>HeaderBar.qml</file>
+        <file>ui.qml</file>
     </qresource>
 </RCC>

@@ -2,7 +2,7 @@
 
 add_library(ui_lib STATIC
     htmlResource.qrc
-    mapwidget.h mapwidget.cpp mapwidget.ui
+    mainqmlwidget.h mainqmlwidget.cpp
 )
 
 set_target_properties(ui_lib PROPERTIES AUTORCC ON)

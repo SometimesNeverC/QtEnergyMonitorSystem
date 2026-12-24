@@ -4,7 +4,7 @@
 #include <QMainWindow>
 #include <QWidget>
 #include <QVBoxLayout>
-#include "mapwidget.h"
+#include "mainqmlwidget.h"
 #include "mapapi/mapapi.h"
 #include "geofence/geofencemodule.h"
 #include "http/httpserver.h"
@@ -21,7 +21,7 @@ private:
     QWidget *m_widget = nullptr;
     QVBoxLayout *mainLayout = nullptr;
 
-    MapWidget *m_show = nullptr;
+    MainQmlWidget *m_show = nullptr;
     HttpServer m_server;
     MapApi m_mapApi;
     GeofenceModule m_geo;

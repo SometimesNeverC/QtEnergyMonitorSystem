@@ -14,6 +14,6 @@ target_link_libraries(ui_lib PUBLIC
     Qt5::Widgets
     Qt5::QuickWidgets
     Qt5::Qml
-    Qt5::WebEngineWidgets
-    Qt5::WebChannel
+    # Qt5::WebEngineWidgets
+    # Qt5::WebChannel
 )

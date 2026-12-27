@@ -4,6 +4,8 @@
 #include <QMainWindow>
 #include <QWidget>
 #include <QVBoxLayout>
+#include <QGuiApplication>
+#include <QScreen>
 #include "mainqmlwidget.h"
 #include "mapapi/mapapi.h"
 #include "geofence/geofencemodule.h"

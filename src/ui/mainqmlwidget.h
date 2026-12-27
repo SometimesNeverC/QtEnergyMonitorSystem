@@ -1,13 +1,6 @@
 ﻿#ifndef MAINQMLWIDGET_H
 #define MAINQMLWIDGET_H
 
-#include <QWebEngineHistory>
-#include <QWebEngineHistoryItem>
-#include <QWebEnginePage>
-#include <QWebEngineView>
-#include <QtWebEngineWidgets>
-#include <QWebChannel>
-#include <QWebEnginePage>
 #include <QWidget>
 #include <QDebug>
 #include <QQuickWidget>
@@ -39,8 +32,6 @@ private:
     void setUpQmlUi();
 
     QQuickWidget *m_quickWidget = nullptr;
-
-    QWebChannel *m_webChannel;
 };
 
 #endif // MAINQMLWIDGET_H

@@ -21,8 +21,8 @@ find_package(Qt5 REQUIRED COMPONENTS
     Quick             # QML 引擎（ui_lib 链接 Qt5::Quick / Qt5::Qml 所需）
     Qml               # QML 语言运行时
     QuickWidgets      # 在 QWidget 窗口中嵌入 QML 界面
-    WebEngineWidgets  # 嵌入式浏览器窗口：用于加载百度地图网页
-    WebChannel        # C++ 与网页 JavaScript 双向通信通道；
+    # WebEngineWidgets  # 嵌入式浏览器窗口：用于加载百度地图网页
+    # WebChannel        # C++ 与网页 JavaScript 双向通信通道；
     # Mqtt
 )
 

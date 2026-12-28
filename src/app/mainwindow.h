@@ -7,9 +7,6 @@
 #include <QGuiApplication>
 #include <QScreen>
 #include "mainqmlwidget.h"
-#include "mapapi/mapapi.h"
-#include "geofence/geofencemodule.h"
-#include "http/httpserver.h"
 
 class MainWindow : public QMainWindow
 {
@@ -24,8 +21,5 @@ private:
     QVBoxLayout *mainLayout = nullptr;
 
     MainQmlWidget *m_show = nullptr;
-    HttpServer m_server;
-    MapApi m_mapApi;
-    GeofenceModule m_geo;
 };
 #endif // MAINWINDOW_H

@@ -24,6 +24,7 @@ find_package(Qt5 REQUIRED COMPONENTS
     # WebEngineWidgets  # 嵌入式浏览器窗口：用于加载百度地图网页
     # WebChannel        # C++ 与网页 JavaScript 双向通信通道；
     # Mqtt
+    Sql                 # 数据库
 )
 
 if(MSVC)
@@ -35,7 +36,7 @@ endif()
 # add_subdirectory() 告诉 CMake "去这个目录找 CMakeLists.txt 并处理它"。
 # 顺序非常重要：必须先定义被依赖的 target，后面的 target 才能引用它。
 add_subdirectory(src/storage)      # 底层，无其他业务依赖
-add_subdirectory(src/message_bus)  # 依赖 storage（可选，如果消息里要转发外部接口结果）
-add_subdirectory(src/business)     # 依赖 storage、message_bus
-add_subdirectory(src/ui)           # 依赖 message_bus、business
+add_subdirectory(src/network)  # 依赖 storage（可选，如果消息里要转发外部接口结果）
+add_subdirectory(src/core)     # 依赖 storage、network
+add_subdirectory(src/ui)           # 依赖 core
 add_subdirectory(src/app)          # 依赖上面全部

@@ -16,9 +16,8 @@
 # or to executables with the ENABLE_EXPORTS property set.
 
 add_library(storage_lib STATIC
-    db/sqlite.cpp
+    db/dbbackend.h             db/dbbackend.cpp
     mapapi/mapapi.h         mapapi/mapapi.cpp
-    kmlparser/kmlparser.h   kmlparser/kmlparser.cpp
 )
 
 # ---- 头文件搜索路径 ----
@@ -39,4 +38,5 @@ target_include_directories(storage_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(storage_lib PUBLIC
     Qt5::Core
     Qt5::Network
+    Qt5::Sql
 )

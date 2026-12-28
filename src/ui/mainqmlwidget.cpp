@@ -9,13 +9,6 @@ MainQmlWidget::MainQmlWidget(QWidget *parent)
     // 避免静态库中资源在某些链接顺序下未被实例化，导致 qrc:/ 路径找不到文件。
     Q_INIT_RESOURCE(htmlResource);
 
-    // ui->setupUi(this);
-    // if (!ui->widget)
-    // {
-    //     qDebug() << "ui->widget null, check ui objectName!";
-    //     return;
-    // }
-
     // 调试：列出编译进资源的文件，便于确认 index.html / qwebchannel.js 是否打进 qrc
     // qDebug() << ":/ entryList:" << QDir(":/").entryList();
     // qDebug() << ":/html entryList:" << QDir(":/html").entryList();

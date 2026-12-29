@@ -18,6 +18,7 @@
 add_library(storage_lib STATIC
     db/dbbackend.h             db/dbbackend.cpp
     mapapi/mapapi.h         mapapi/mapapi.cpp
+    energydatastruct.h
 )
 
 # ---- 头文件搜索路径 ----

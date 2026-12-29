@@ -44,7 +44,7 @@ void MainQmlWidget::setUpQmlUi()
         if (s == QQuickWidget::Ready) {
             QQuickItem *root = m_quickWidget->rootObject();
             if (root) {
-                root->setProperty("module", QVariant::fromValue(this));
+                root->setProperty("qmlUi", QVariant::fromValue(this));
             }
         }
     });
@@ -85,5 +85,10 @@ void MainQmlWidget::setWebCannel()
     // connect(ui->widget, &QWebEngineView::loadFinished, this, [](bool ok) {
     //     qDebug() << "页面加载完成：" << ok;
     // });
+}
+
+void MainQmlWidget::slotRefreshDashboard(const EnergyMeterData &rcvData)
+{
+    qDebug() << rcvData;
 }
 

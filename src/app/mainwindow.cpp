@@ -3,6 +3,28 @@
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
+    initQmlUi();
+
+    initComponent();
+}
+
+MainWindow::~MainWindow(){
+    if(m_timer){
+        m_timer->stop();
+    }
+    // 顺序：先停采集，再关库，Qt 父子树也会自动回收
+    if (m_modbusbackend)
+    {
+        m_modbusbackend->closeModbus();
+    }
+    if (m_dbbackend)
+    {
+        m_dbbackend->closeDB();
+    }
+}
+
+void MainWindow::initQmlUi()
+{
     setWindowTitle("能源监测管理系统");
     setMinimumSize(1120, 640);
 
@@ -26,4 +48,48 @@ MainWindow::MainWindow(QWidget *parent)
     setCentralWidget(m_show);
 }
 
-MainWindow::~MainWindow() = default;
+void MainWindow::initComponent()
+{
+    // 注册元类型，跨线程信号槽安全
+    qRegisterMetaType<RawModbusMeterData>();
+    qRegisterMetaType<EnergyMeterData>();
+
+    m_datamodule = new DataStatisticsModule(this);
+    m_modbusbackend = new ModbusBackend(this);
+    m_dbbackend = new DbBackend(this);
+    // if(!m_dbbackend->initDB())
+    // {
+    //     qDebug() << "数据库连接失败";
+    //     return;
+    // }
+
+    // 初始化信号
+    connect(m_modbusbackend,&ModbusBackend::sigMeterDataReady,
+            m_datamodule,&DataStatisticsModule::slotOnRawMeterData);
+
+    connect(m_datamodule,&DataStatisticsModule::sigSaveEnergyRecord,
+            m_dbbackend,&DbBackend::slotInsertMeterData);
+
+    connect(m_datamodule,&DataStatisticsModule::sigStatUpdate,
+            m_show,&MainQmlWidget::slotRefreshDashboard);
+
+    connect(m_modbusbackend,&ModbusBackend::sigMeterError,[](QString err){
+        qDebug() << "modbus err" << err;
+    });
+
+    // 设置定时器
+    m_timer = new QTimer(this);
+    m_timer->setInterval(5000);
+
+    connect(m_timer,&QTimer::timeout,this,&MainWindow::onTimerPoll);
+
+    // 启动定时器，开始周期轮询
+    m_timer->start();
+    qDebug() << "Modbus周期采集定时器已启动，周期5s";
+}
+
+void MainWindow::onTimerPoll()
+{
+    // qDebug() << "触发采集";
+    m_modbusbackend->startReadMeter(1, 0, 10);
+}

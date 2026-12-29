@@ -5,17 +5,9 @@
 #include <QTcpSocket>
 #include <QTcpServer>
 #include <QDateTime>
+#include "energydatastruct.h"
+#include <QTimer>
 
-// 封装数据结构体，Modbus解析完成后向外输出
-struct EnergyMeterData
-{
-    int devicedId;          // 从站id
-    QDateTime collectTime;  //采集时间戳
-    double voltage;         // 电压
-    double current;         // 电流
-    double activePower;     // 有功功率
-    double totalEnergy;     // 累积电能
-};
 
 class ModbusBackend : public QObject
 {
@@ -27,19 +19,28 @@ public:
     //从站id、起始地址、寄存器数量
     void startReadMeter(quint8 slaveId,quint16 startAddr,quint16 regCnt);
 
+    void closeModbus();
+
 signals:
     // 解析完成向外部抛出数据信息
-    void sigMeterDataReady(const EnergyMeterData &data);
+    void sigMeterDataReady(const RawModbusMeterData &data);
     void sigMeterError(QString errMsg);
 
 private slots:
     void onSocketReadyRead();
+    // 重连定时器回调
+    void tryReconnect();
+
 
 private:
-    QTcpSocket *m_tcpsocket = nullptr;
-
     // Modbus解析完后 组装结构体
     void parseModusResponse(const QByteArray &rawFrame);
+
+    QTcpSocket *m_tcpsocket = nullptr;
+    QTimer *m_reconnectTimer = nullptr;
+    const QString m_host = "127.0.0.1";
+    const quint16 m_port = 502;
+
 };
 
 #endif // MODBUSBACKEND_H

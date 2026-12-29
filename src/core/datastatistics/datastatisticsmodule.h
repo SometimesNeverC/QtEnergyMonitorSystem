@@ -4,36 +4,28 @@
 
 #include <QObject>
 #include <QList>
-#include <QJsonArray>
-#include <QJsonObject>
 #include <QDebug>
+#include "energydatastruct.h"
 
 class DataStatisticsModule : public QObject
 {
-    Q_OBJECT
-
-    Q_PROPERTY(QJsonArray uavList READ getUavList NOTIFY uavListChanged)
-    Q_PROPERTY(QJsonArray taskList READ getTaskList NOTIFY taskListChanged)
+    Q_OBJECT  
 
 public:
     explicit DataStatisticsModule(QObject *parent = nullptr);
 
-    Q_INVOKABLE QJsonArray getUavList() const{
-        // qDebug() << "getUavList, size:" << m_uavList.size();
-        return m_uavList;
-    }
-    Q_INVOKABLE QJsonArray getTaskList() const{return m_taskList;}
-
-    void updateUavBattery(const QString &id, int battery);
-    void initData();
+public slots:
+    // 接收 modbus 原始数据入口
+    void slotOnRawMeterData(const RawModbusMeterData &raw);
 
 signals:
-    void uavListChanged();
-    void taskListChanged();
+    // 交给 storage 层入库
+    void sigSaveEnergyRecord(const EnergyMeterData &rec);
+    // 发给 UI/QML 刷新仪表盘实时统计
+    void sigStatUpdate(const EnergyMeterData &rec);
 
 private:
-    QJsonArray m_uavList;//无人机数据信息
-    QJsonArray m_taskList;//任务数据信息
+    double m_todaySumEnergy = 0.0;
 };
 
 #endif // DATASTATISTICSMODULE_H

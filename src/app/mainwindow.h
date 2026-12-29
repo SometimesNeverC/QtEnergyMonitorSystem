@@ -6,6 +6,11 @@
 #include <QVBoxLayout>
 #include <QGuiApplication>
 #include <QScreen>
+#include <QTimer>
+
+#include "datastatistics/datastatisticsmodule.h"
+#include "modbus/modbusbackend.h"
+#include "db/dbbackend.h"
 #include "mainqmlwidget.h"
 
 class MainWindow : public QMainWindow
@@ -17,9 +22,20 @@ public:
     ~MainWindow() override;
 
 private:
+    void initQmlUi();
+
+    void initComponent();
+
+    void onTimerPoll();
+
     QWidget *m_widget = nullptr;
     QVBoxLayout *mainLayout = nullptr;
 
+    DataStatisticsModule *m_datamodule = nullptr;
+    ModbusBackend *m_modbusbackend = nullptr;
+    DbBackend *m_dbbackend = nullptr;
     MainQmlWidget *m_show = nullptr;
+
+    QTimer *m_timer = nullptr;
 };
 #endif // MAINWINDOW_H

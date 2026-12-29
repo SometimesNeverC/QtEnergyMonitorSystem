@@ -31,6 +31,7 @@ if(MSVC)
     add_compile_options(/utf-8)
 endif()
 
+# add_subdirectory(third_party/qcustomplot)
 
 # ---- 子目录（严格按依赖顺序） ----
 # add_subdirectory() 告诉 CMake "去这个目录找 CMakeLists.txt 并处理它"。

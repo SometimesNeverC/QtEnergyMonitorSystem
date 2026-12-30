@@ -62,12 +62,12 @@ private:
     QQuickWidget *m_quickWidget = nullptr;
     EnergyMeterData rcvData;
 
-    int m_deviceId;
-    QDateTime m_collectTime;
-    double m_voltage;
-    double m_current;
-    double m_activePower;
-    double m_totalEnergy;
+    int m_deviceId = 1;
+    QDateTime m_collectTime = ;
+    double m_voltage = 0.0;
+    double m_current = 0.0;
+    double m_activePower = 0.0;
+    double m_totalEnergy = 0.0;
 };
 
 #endif // MAINQMLWIDGET_H

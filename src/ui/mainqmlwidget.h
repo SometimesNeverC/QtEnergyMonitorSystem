@@ -63,7 +63,7 @@ private:
     EnergyMeterData rcvData;
 
     int m_deviceId = 1;
-    QDateTime m_collectTime = ;
+    QDateTime m_collectTime = QDateTime::currentDateTime();
     double m_voltage = 0.0;
     double m_current = 0.0;
     double m_activePower = 0.0;

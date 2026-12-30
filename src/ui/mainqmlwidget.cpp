@@ -87,8 +87,15 @@ void MainQmlWidget::setWebCannel()
     // });
 }
 
+
 void MainQmlWidget::slotRefreshDashboard(const EnergyMeterData &rcvData)
 {
     qDebug() << rcvData;
 }
 
+int MainQmlWidget::deviceId() const {return m_deviceId;}
+QDateTime MainQmlWidget::collectTime() const{ return m_collectTime;}
+double MainQmlWidget::voltage() const { return m_voltage; }
+double MainQmlWidget::current() const { return m_current; }
+double MainQmlWidget::activePower() const{ return m_activePower; }
+double MainQmlWidget::totalEnergy() const{ return m_totalEnergy; }

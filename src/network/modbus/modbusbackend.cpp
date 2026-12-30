@@ -28,7 +28,7 @@ void ModbusBackend::startReadMeter(quint8 slaveId,
                                    quint16 startAddr,
                                    quint16 regCnt)
 {
-    // 判断标准：是否处于已连接状态，不是 isValid
+    // 是否处于已连接状态
     if (m_tcpsocket->state() != QTcpSocket::ConnectedState)
     {
         emit sigMeterError("TCP 未连接");
@@ -115,9 +115,9 @@ void ModbusBackend::parseModusResponse(const QByteArray &rawFrame)
     qDebug() << "线圈个数(75行)" << datalen;
 
     /*  假设0,1,2寄存器分别对应电压、电流、总有功功率
-     *  线圈寄存器每个寄存器占 1 位，传输时通常以字节为单位，可读可写（0x01）
+     *  线圈寄存器每个寄存器占 1 位，传输时通常以字节为单位，可读可写（读0x01，写单个寄存器0x05）
      *  离散输入寄存器同线圈寄存器，但是只能读不能写（0x02）
-     *  保持寄存器每个寄存器占 2 字节，可读可写（0x03）
+     *  保持寄存器每个寄存器占 2 字节，可读可写（读0x03，写单个寄存器0x06）
      *  输入寄存器每个寄存器占 2 字节，只读（0x04）
     */
     quint16 regVoltage = (quint8)rawFrame[9] <<8 | (quint8)rawFrame[10];

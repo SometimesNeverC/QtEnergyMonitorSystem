@@ -16,7 +16,7 @@ public:
 
 public slots:
     // 接收 modbus 原始数据入口
-    void slotOnRawMeterData(const RawModbusMeterData &raw);
+    void slotOnRawMeterData(const EnergyMeterData &raw);
 
 signals:
     // 交给 storage 层入库

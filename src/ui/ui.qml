@@ -1,4 +1,4 @@
-import QtQuick 2.15
+﻿import QtQuick 2.15
 
 /* ============================================================================
    ui.qml —— 能源监测主仪表盘（需求 2.1）
@@ -31,6 +31,7 @@ Item {
        ====================================================================== */
 
     /* 区域能耗关键指标 */
+    property QtObject qmlUi: null
     property string kpiPower: "533.42"       // 实时功率 kW
     property string kpiToday: "7126.9"       // 今日能耗 kW·h
     property string kpiMonth: "187.43"       // 本月能耗 万kW·h
@@ -255,7 +256,7 @@ Item {
                             height: 54
                             icon: "bolt"
                             label: "实时功率"
-                            value: root.kpiPower
+                            value: qmlUi?qmlUi.totalEnergy:root.kpiPower
                             unit: "kW"
                             highlight: true
                             accentColor: "#35C8FF"
@@ -266,7 +267,7 @@ Item {
                             height: 54
                             icon: "calendar"
                             label: "今日能耗"
-                            value: root.kpiToday
+                            value: qmlUi?qmlUi.activePower : root.kpiToday
                             unit: "kW·h"
                             accentColor: "#35C8FF"
                         }

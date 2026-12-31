@@ -4,6 +4,9 @@ add_library(Network_lib STATIC
     # zmq/zeromqbackend.h     zmq/zeromqbackend.cpp
     http/httpserver.h       http/httpserver.cpp
     modbus/modbusbackend.h  modbus/modbusbackend.cpp
+    backendfactory.h backendfactory.cpp
+    idevicebackend.h
+
 )
 
 target_include_directories(Network_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

@@ -1,4 +1,5 @@
 ﻿#include "mainwindow.h"
+#include <QDebug>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -9,16 +10,11 @@ MainWindow::MainWindow(QWidget *parent)
 }
 
 MainWindow::~MainWindow(){
-    if(m_timer){
-        m_timer->stop();
+    // 顺序：先停所有设备采集并回收通信线程，再关数据库
+    if (m_deviceManager) {
+        m_deviceManager->stopAll();
     }
-    // 顺序：先停采集，再关库，Qt 父子树也会自动回收
-    if (m_modbusbackend)
-    {
-        m_modbusbackend->closeModbus();
-    }
-    if (m_dbbackend)
-    {
+    if (m_dbbackend) {
         m_dbbackend->closeDB();
     }
 }
@@ -51,11 +47,11 @@ void MainWindow::initQmlUi()
 void MainWindow::initComponent()
 {
     // 注册元类型，跨线程信号槽安全
-    qRegisterMetaType<RawModbusMeterData>();
-    qRegisterMetaType<EnergyMeterData>();
+    qRegisterMetaType<RawModbusMeterData>("RawModbusMeterData");
+    qRegisterMetaType<EnergyMeterData>("EnergyMeterData");
 
+    m_deviceManager = new DeviceManager(this);
     m_datamodule = new DataStatisticsModule(this);
-    m_modbusbackend = new ModbusBackend(this);
     m_dbbackend = new DbBackend(this);
     // if(!m_dbbackend->initDB())
     // {
@@ -64,32 +60,39 @@ void MainWindow::initComponent()
     // }
 
     // 初始化信号
-    connect(m_modbusbackend,&ModbusBackend::sigMeterDataReady,
+    connect(m_deviceManager,&DeviceManager::sigMeterDataReady,
             m_datamodule,&DataStatisticsModule::slotOnRawMeterData);
 
+    // 连接数据库
     connect(m_datamodule,&DataStatisticsModule::sigSaveEnergyRecord,
             m_dbbackend,&DbBackend::slotInsertMeterData);
 
+    // 连接qml界面
     connect(m_datamodule,&DataStatisticsModule::sigStatUpdate,
             m_show,&MainQmlWidget::slotRefreshDashboard);
 
-    connect(m_modbusbackend,&ModbusBackend::sigMeterError,[](QString err){
-        qDebug() << "modbus err" << err;
+
+    connect(m_deviceManager,&DeviceManager::sigConnectionStateChanged,
+            this,[](int deviceId,bool connected){
+        qDebug() << "设备" << deviceId << (connected ? "已上线" : "已离线");
     });
 
-    // 设置定时器
-    m_timer = new QTimer(this);
-    m_timer->setInterval(5000);
+    connect(m_deviceManager, &DeviceManager::sigMeterError,
+            this, [](int deviceId, const QString &err) {
+                qDebug() << "设备" << deviceId << "通信异常:" << err;
+            });
 
-    connect(m_timer,&QTimer::timeout,this,&MainWindow::onTimerPoll);
+    // 配置并添加设备
+    DeviceConfig meter1;
+    meter1.deviceId   = 1;
+    meter1.deviceName = QStringLiteral("1号配电柜电表");
+    meter1.protocol   = ProtocolType::ModbusTcp;
+    meter1.host       = "127.0.0.1";
+    meter1.port       = 502;
+    meter1.startAddr  = 0;
+    meter1.regCount   = 10;
 
-    // 启动定时器，开始周期轮询
-    m_timer->start();
-    qDebug() << "Modbus周期采集定时器已启动，周期5s";
+    m_deviceManager->addDevice(meter1);
+    m_deviceManager->startPolling(5000);
 }
 
-void MainWindow::onTimerPoll()
-{
-    // qDebug() << "触发采集";
-    m_modbusbackend->startReadMeter(1, 0, 10);
-}
